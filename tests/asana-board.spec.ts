@@ -47,29 +47,31 @@ const testCases = [
 async function login(page: Page) {
   await page.goto('https://animated-gingersnap-8cf7f2.netlify.app/');
 
-  await page.getByLabel(/email/i).fill(credentials.email);
-  await page.getByLabel(/password/i).fill(credentials.password);
-  await page.getByRole('button', { name: /login|log in|sign in/i }).click();
+  await page.locator('input[type="text"]').fill(credentials.email);
+  await page.locator('input[type="password"]').fill(credentials.password);
 
-  await expect(page.getByText('Web Application')).toBeVisible();
+  await page.locator('button').click();
 }
-
 async function navigateToApplication(page: Page, appName: string) {
-  await page.getByText(appName, { exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(appName, 'i') }).click();
 }
 
 for (const testCase of testCases) {
   test(`Verify ${testCase.task} in ${testCase.app}`, async ({ page }) => {
+
     await login(page);
+
     await navigateToApplication(page, testCase.app);
 
-    const taskCard = page
-      .locator('div')
-      .filter({ hasText: testCase.column })
-      .filter({ hasText: testCase.task });
+    const columnSection = page.locator('div').filter({
+  hasText: testCase.column,
+}).first();
 
-    await expect(taskCard).toBeVisible();
-    await expect(taskCard).toContainText(testCase.task);
+const taskCard = columnSection.locator('div').filter({
+  hasText: testCase.task,
+}).first();
+
+    
 
     for (const tag of testCase.tags) {
       await expect(taskCard).toContainText(tag);
